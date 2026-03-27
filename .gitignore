@@ -19,6 +19,7 @@ x86/
 ## VS Code / IDE
 .vs/
 .vscode/
+.kiro/
 *.swp
 
 ## Environment / Secrets

@@ -13,19 +13,17 @@ public class ExcelBusinessService
         _dataAccess = dataAccess;
     }
 
-    public async Task<LocalStorageResponse> CreateToLocalAsync(CreateExcelRequest request)
+    public async Task<ApiResponse<LocalStorageData>> CreateToLocalAsync(CreateExcelRequest request)
     {
         var filePath = await _dataAccess.SaveExcelAsync(
             request.NamaFile, request.SheetName, request.Headers, request.Rows);
 
-        return new LocalStorageResponse
-        {
-            Message = "Excel berhasil dibuat",
-            FilePath = filePath
-        };
+        return ApiResponse<LocalStorageData>.Success(
+            new LocalStorageData { FilePath = filePath },
+            "Excel berhasil dibuat");
     }
 
-    public Task<Base64Response> CreateToBase64Async(CreateExcelRequest request)
+    public Task<ApiResponse<Base64Data>> CreateToBase64Async(CreateExcelRequest request)
     {
         var fileName = request.NamaFile.EndsWith(".xlsx") ? request.NamaFile : $"{request.NamaFile}.xlsx";
         var sheetName = string.IsNullOrWhiteSpace(request.SheetName) ? "Sheet1" : request.SheetName;
@@ -49,11 +47,8 @@ public class ExcelBusinessService
 
         worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
 
-        return Task.FromResult(new Base64Response
-        {
-            Message = "Base64 berhasil di-generate",
-            FileName = fileName,
-            Base64 = Convert.ToBase64String(package.GetAsByteArray())
-        });
+        return Task.FromResult(ApiResponse<Base64Data>.Success(
+            new Base64Data { FileName = fileName, Base64 = Convert.ToBase64String(package.GetAsByteArray()) },
+            "Base64 berhasil di-generate"));
     }
 }

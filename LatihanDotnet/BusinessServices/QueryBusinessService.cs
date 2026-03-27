@@ -16,7 +16,7 @@ public class QueryBusinessService
         Directory.CreateDirectory(_outputPath);
     }
 
-    public async Task<LocalStorageResponse> QueryToLocalAsync(QueryToExcelRequest request)
+    public async Task<ApiResponse<LocalStorageData>> QueryToLocalAsync(QueryToExcelRequest request)
     {
         List<dynamic> data;
 
@@ -26,7 +26,7 @@ public class QueryBusinessService
         }
         catch (Exception ex)
         {
-            return new LocalStorageResponse { Message = $"Query error: {ex.Message}", FilePath = "" };
+            return ApiResponse<LocalStorageData>.InternalError($"Query error: {ex.Message}");
         }
 
         var fileName = request.NamaFile.EndsWith(".xlsx") ? request.NamaFile : $"{request.NamaFile}.xlsx";
@@ -34,20 +34,18 @@ public class QueryBusinessService
 
         using var package = new ExcelPackage();
         var worksheet = CreateWorksheet(package, request.SheetName);
-
         FillWorksheet(worksheet, data);
         await package.SaveAsAsync(new FileInfo(filePath));
 
-        return new LocalStorageResponse
-        {
-            Message = data.Count > 0
-                ? $"Excel berhasil dibuat dengan {data.Count} baris data"
-                : "File dibuat tapi tidak ada data dari query",
-            FilePath = filePath
-        };
+        var message = data.Count > 0
+            ? $"Excel berhasil dibuat dengan {data.Count} baris data"
+            : "File dibuat tapi tidak ada data dari query";
+
+        return ApiResponse<LocalStorageData>.Success(
+            new LocalStorageData { FilePath = filePath }, message);
     }
 
-    public async Task<Base64Response> QueryToBase64Async(QueryToExcelRequest request)
+    public async Task<ApiResponse<Base64Data>> QueryToBase64Async(QueryToExcelRequest request)
     {
         List<dynamic> data;
 
@@ -57,24 +55,22 @@ public class QueryBusinessService
         }
         catch (Exception ex)
         {
-            return new Base64Response { Message = $"Query error: {ex.Message}", FileName = "", Base64 = "" };
+            return ApiResponse<Base64Data>.InternalError($"Query error: {ex.Message}");
         }
 
         var fileName = request.NamaFile.EndsWith(".xlsx") ? request.NamaFile : $"{request.NamaFile}.xlsx";
 
         using var package = new ExcelPackage();
         var worksheet = CreateWorksheet(package, request.SheetName);
-
         FillWorksheet(worksheet, data);
 
-        return new Base64Response
-        {
-            Message = data.Count > 0
-                ? $"Base64 berhasil di-generate dengan {data.Count} baris data"
-                : "Base64 di-generate tapi tidak ada data dari query",
-            FileName = fileName,
-            Base64 = Convert.ToBase64String(package.GetAsByteArray())
-        };
+        var message = data.Count > 0
+            ? $"Base64 berhasil di-generate dengan {data.Count} baris data"
+            : "Base64 di-generate tapi tidak ada data dari query";
+
+        return ApiResponse<Base64Data>.Success(
+            new Base64Data { FileName = fileName, Base64 = Convert.ToBase64String(package.GetAsByteArray()) },
+            message);
     }
 
     private static ExcelWorksheet CreateWorksheet(ExcelPackage package, string? sheetName)
