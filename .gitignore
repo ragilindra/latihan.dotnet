@@ -1,0 +1,30 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+## NuGet
+*.nupkg
+**/packages/*
+
+## VS Code / IDE
+.vs/
+.vscode/
+*.swp
+
+## Environment / Secrets
+appsettings.Development.json
+
+## Output files
+LatihanDotnet/Output/*.txt
+LatihanDotnet/Output/*.xlsx
+!LatihanDotnet/Output/.gitkeep
